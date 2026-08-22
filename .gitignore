@@ -1,0 +1,30 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Logs and local temp
+*.log
+npm-debug.log*
+.tmp/
+temp/
+tmp/
+
+# Local env / secrets (if added later)
+.env
+.env.*
+!.env.example
+
+# Optional local-only notes
+*.local

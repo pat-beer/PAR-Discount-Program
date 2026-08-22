@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Calculator — Chubb Life & Sun Life | Q3 2026</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ══════════════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,'Noto Sans Thai',sans-serif;
+    background:#f0f4f8; color:#1e293b; font-size:14px; line-height:1.5;
+}
+/* ── App wrapper ── */
+.app{max-width:1340px;margin:0 auto;padding:16px 20px 40px;}
+
+/* ══════════════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════════════ */
+.header{
+    background:linear-gradient(135deg,#1e293b 0%,#334155 100%);
+    color:white;border-radius:14px;padding:18px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;
+}
+.header-left h1{font-size:20px;font-weight:700;letter-spacing:.3px}
+.header-left p{font-size:13px;opacity:.75;margin-top:3px}
+.header-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.htag{
+    background:rgba(255,255,255,.12);border-radius:20px;
+    padding:3px 12px;font-size:11px;font-weight:600;
+}
+.htag.green{background:rgba(34,197,94,.4)}
+.htag.amber{background:rgba(251,146,60,.4)}
+
+/* ══════════════════════════════════════════════════
+   SHARED CONTROL BAR
+══════════════════════════════════════════════════ */
+.controls-bar{
+    background:white;border-radius:14px;padding:18px 24px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2e8f0;
+    margin-bottom:16px;
+    display:grid;grid-template-columns:auto 1fr auto auto;
+    gap:24px;align-items:end;
+}
+.ctrl-group{display:flex;flex-direction:column;gap:7px}
+.ctrl-label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.pay-btns{display:flex;gap:8px}
+.pay-btn{
+    padding:9px 22px;border:2px solid #e2e8f0;border-radius:9px;
+    background:white;font-size:14px;font-weight:600;color:#64748b;
+    cursor:pointer;transition:all .2s;
+}
+.pay-btn.active{background:#1e3c72;color:white;border-color:#1e3c72}
+.premium-wrap{position:relative}
+.premium-pfx{
+    position:absolute;left:11px;top:50%;transform:translateY(-50%);
+    font-size:15px;font-weight:600;color:#94a3b8;pointer-events:none;
+}
+.premium-input{
+    padding:10px 12px 10px 28px;border:2px solid #e2e8f0;border-radius:9px;
+    font-size:15px;font-weight:600;width:200px;transition:border-color .2s;
+}
+.premium-input:focus{outline:none;border-color:#1e3c72;box-shadow:0 0 0 3px rgba(30,60,114,.1)}
+.rates-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rate-item label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px}
+.rate-input{
+    width:110px;padding:8px 10px;border:2px solid #e2e8f0;border-radius:8px;
+    font-size:13px;transition:border-color .2s;
+}
+.rate-input:focus{outline:none;border-color:#1e3c72}
+.rate-note{font-size:11px;color:#94a3b8;margin-top:5px}
+.calc-all-btn{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;border:none;border-radius:10px;
+    padding:12px 28px;font-size:15px;font-weight:700;
+    cursor:pointer;transition:all .2s;white-space:nowrap;
+    box-shadow:0 4px 12px rgba(30,60,114,.25);
+}
+.calc-all-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,60,114,.35)}
+
+/* ══════════════════════════════════════════════════
+   TWO-COLUMN GRID
+══════════════════════════════════════════════════ */
+.calc-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:16px;margin-bottom:16px;
+}
+
+/* ── Panel base ── */
+.panel{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid #e2e8f0;}
+.panel-header{
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.panel-logo{font-size:16px;font-weight:800;letter-spacing:.3px;color:white}
+.panel-sub{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px}
+.panel-badge{
+    background:rgba(255,255,255,.2);border-radius:20px;
+    padding:3px 10px;font-size:11px;font-weight:600;color:white;
+}
+/* Chubb colors */
+.chubb .panel-header{background:linear-gradient(135deg,#1e3c72,#2a5298)}
+/* SunJoy colors */
+.sun .panel-header{background:linear-gradient(135deg,#92400e,#d97706)}
+
+.panel-body{padding:18px 20px}
+
+/* ── Settings row ── */
+.settings-row{
+    display:flex;gap:14px;align-items:flex-start;
+    background:#f8fafc;border-radius:10px;padding:12px 14px;
+    margin-bottom:16px;border:1px solid #e2e8f0;flex-wrap:wrap;
+}
+.setting-group{display:flex;flex-direction:column;gap:5px}
+.setting-label{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.setting-btns{display:flex;gap:6px}
+.s-btn{
+    padding:6px 14px;border:2px solid #e2e8f0;border-radius:7px;
+    background:white;font-size:12px;font-weight:600;color:#64748b;
+    cursor:pointer;transition:all .2s;
+}
+.chubb .s-btn.active{background:#1e3c72;color:white;border-color:#1e3c72}
+.levy-hint-text{font-size:11px;color:#94a3b8;margin-top:4px}
+
+/* ── Result sections ── */
+.result-section{
+    border-radius:10px;padding:14px;margin-bottom:12px;
+}
+.result-section.std{background:#eff6ff;border:1.5px solid #bfdbfe}
+.result-section.prep{background:#f0fdf4;border:1.5px solid #bbf7d0}
+.result-section.unavail{background:#f9fafb;border:1.5px solid #e2e8f0}
+.rs-title{
+    font-size:13px;font-weight:700;margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+}
+.rs-title .badge{
+    font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;
+}
+.chubb .rs-title.std-title .badge{background:#1e3c72;color:white}
+.chubb .rs-title.prep-title .badge{background:#16a34a;color:white}
+.sun .rs-title.std-title .badge{background:#92400e;color:white}
+.sun .rs-title.prep-title .badge{background:#16a34a;color:white}
+.result-table{width:100%;font-size:13px}
+.result-table td{padding:3px 0;vertical-align:top}
+.result-table td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.result-table .separator td{border-top:1px solid rgba(0,0,0,.08);padding-top:8px;margin-top:4px}
+.big-total{font-size:20px;font-weight:800;margin-top:8px}
+.chubb .big-total{color:#1e3c72}
+.sun .big-total{color:#92400e}
+.prep-total{font-size:20px;font-weight:800;color:#15803d;margin-top:8px}
+.thb-sub{font-size:12px;font-weight:500;color:#64748b;margin-top:2px}
+.saving-chip{
+    display:inline-block;margin-top:7px;
+    background:#dcfce7;border:1px solid #86efac;
+    color:#15803d;border-radius:6px;padding:3px 10px;
+    font-size:12px;font-weight:700;
+}
+.discount-val{color:#16a34a;font-weight:700}
+.unavail-msg{font-size:13px;color:#94a3b8;text-align:center;padding:10px 0}
+
+/* ── Promo notice ── */
+.promo-bar{
+    text-align:center;padding:8px 12px;font-size:12px;font-weight:600;
+    border-radius:8px;margin-bottom:14px;
+}
+.promo-bar.active{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.promo-bar.inactive{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+
+/* Min premium error */
+.min-err{
+    background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;
+    padding:12px;color:#b91c1c;font-size:13px;font-weight:600;text-align:center;
+}
+
+/* ══════════════════════════════════════════════════
+   GOAL SEEK SECTION
+══════════════════════════════════════════════════ */
+.goal-section{
+    background:white;border-radius:14px;padding:22px 24px;
+    box-shadow:0 2px 8px rgba(0,0,0,.07);border:2px solid #ddd6fe;
+    margin-bottom:16px;
+}
+.goal-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.goal-header h2{font-size:16px;font-weight:800;color:#6d28d9}
+.goal-header p{font-size:12px;color:#64748b;margin-top:2px}
+.goal-input-row{
+    display:grid;grid-template-columns:auto 1fr auto auto auto;
+    gap:12px;align-items:end;margin-bottom:18px;
+}
+.budget-input-wrap{position:relative;display:flex;gap:6px;align-items:center}
+.budget-input{
+    padding:10px 14px;border:2px solid #ddd6fe;border-radius:9px;
+    font-size:15px;font-weight:600;width:220px;transition:border-color .2s;
+}
+.budget-input:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+.unit-btns{display:flex;gap:6px}
+.unit-btn{
+    padding:10px 16px;border:2px solid #ddd6fe;border-radius:8px;
+    background:white;font-size:13px;font-weight:700;color:#7c3aed;cursor:pointer;transition:all .2s;
+}
+.unit-btn.active{background:#7c3aed;color:white;border-color:#7c3aed}
+.goal-calc-btn{
+    background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;
+    border:none;border-radius:9px;padding:10px 22px;
+    font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+    white-space:nowrap;
+}
+.goal-calc-btn:hover{opacity:.9;transform:translateY(-1px)}
+.budget-hint{font-size:12px;color:#7c3aed;font-weight:600;margin-top:4px}
+
+/* Goal Seek Results (side by side) */
+.gs-results{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+.gs-result-box{border-radius:10px;padding:16px;border:2px solid}
+.gs-result-box.chubb{background:#eff6ff;border-color:#1e3c72}
+.gs-result-box.sun{background:#fefce8;border-color:#d97706}
+.gs-result-box h4{font-size:13px;font-weight:800;margin-bottom:10px}
+.gs-result-box.chubb h4{color:#1e3c72}
+.gs-result-box.sun h4{color:#92400e}
+.gs-big{font-size:22px;font-weight:800;margin:4px 0}
+.gs-result-box.chubb .gs-big{color:#1e3c72}
+.gs-result-box.sun .gs-big{color:#d97706}
+.gs-table{width:100%;font-size:12px;margin-top:8px}
+.gs-table td{padding:3px 0;vertical-align:top}
+.gs-table td:last-child{text-align:right;font-weight:600}
+.gs-badge{
+    display:inline-block;background:#7c3aed;color:white;
+    border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-top:6px;
+}
+.gs-placeholder{
+    text-align:center;color:#94a3b8;font-size:13px;padding:16px;
+    background:#faf5ff;border-radius:8px;
+}
+
+/* ══════════════════════════════════════════════════
+   PROMO TABLE (collapsible info)
+══════════════════════════════════════════════════ */
+.info-toggle{
+    background:none;border:none;font-size:12px;color:#94a3b8;
+    cursor:pointer;padding:4px 0;text-decoration:underline;
+    display:block;margin-bottom:10px;
+}
+.promo-info{
+    background:#f8fafc;border-radius:8px;padding:12px;
+    font-size:11px;border:1px solid #e2e8f0;margin-bottom:12px;
+    display:none;
+}
+.promo-info.show{display:block}
+.promo-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.promo-tbl th{background:#1e3c72;color:white;padding:4px 8px;text-align:center}
+.sun .promo-tbl th{background:#92400e}
+.promo-tbl td{border:1px solid #e2e8f0;padding:3px 8px;text-align:center}
+.promo-tbl td:first-child{text-align:left;font-weight:600}
+.hi-r{color:#b91c1c;font-weight:700}
+.hi-b{color:#1d4ed8;font-weight:700}
+.hi-g{color:#15803d;font-weight:700}
+.hi-o{color:#d97706;font-weight:700}
+
+/* ══════════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════════ */
+.footer{
+    background:white;border-radius:14px;padding:16px 24px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2e8f0;
+    font-size:11px;color:#64748b;line-height:1.6;text-align:center;
+}
+.footer strong{color:#334155}
+
+/* Update banner */
+.update-banner{
+    position:fixed;top:0;left:0;right:0;background:#16a34a;color:white;
+    padding:10px;text-align:center;z-index:9999;display:none;font-size:13px;
+}
+.update-banner.show{display:block}
+.update-banner button{
+    background:white;color:#16a34a;border:none;padding:4px 14px;
+    margin-left:10px;border-radius:4px;font-weight:700;cursor:pointer;font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<div id="updateBanner" class="update-banner">
+    🎉 New version available! <button onclick="location.reload(true)">Update Now</button>
+</div>
+
+<div class="app">
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+    <div class="header-left">
+        <h1>Insurance Premium Calculator</h1>
+        <p id="headerProducts">Chubb Life – My Legacy Plan V Blossom &nbsp;|&nbsp; Sun Life – SunJoy Global II</p>
+    </div>
+    <div class="header-tags">
+        <span class="htag">v1.0</span>
+        <span class="htag green" id="headerUpdated">Updated: 13 Jul 2026</span>
+        <span class="htag amber" id="headerPromoTag">Q3 2026 · 1 Jul – 30 Sep</span>
+    </div>
+</div>
+
+<!-- ══ SHARED CONTROLS ══ -->
+<div class="controls-bar">
+    <div class="ctrl-group">
+        <div class="ctrl-label">Payment Term (ทั้งสอง)</div>
+        <div class="pay-btns">
+            <button class="pay-btn active" id="btn2pay" onclick="setPayOpt(2,this)">2-Pay</button>
+            <button class="pay-btn" id="btn5pay" onclick="setPayOpt(5,this)">5-Pay</button>
+        </div>
+    </div>
+    <div class="ctrl-group">
+        <div class="ctrl-label">Annual Premium — USD (ใส่เท่ากันทั้งคู่)</div>
+        <div class="premium-wrap">
+            <span class="premium-pfx">$</span>
+            <input type="number" id="annualPremium" class="premium-input"
+                   value="50000" step="100" min="1977"
+                   onkeypress="if(event.key==='Enter')calcBoth()">
+        </div>
+        <div id="premMinNote" class="levy-hint-text"></div>
+    </div>
+    <div class="ctrl-group">
+        <div class="ctrl-label">Exchange Rates</div>
+        <div class="rates-grid">
+            <div class="rate-item">
+                <label>USD/THB</label>
+                <input type="number" id="usdThb" class="rate-input" value="33.38" step="0.01">
+            </div>
+            <div class="rate-item">
+                <label>HKD/THB</label>
+                <input type="number" id="hkdThb" class="rate-input" value="4.26" step="0.01">
+            </div>
+        </div>
+        <div class="rate-note">USD/HKD = <span id="usdHkdCalc">7.8357</span> (auto)</div>
+    </div>
+    <div class="ctrl-group">
+        <div class="ctrl-label">&nbsp;</div>
+        <button class="calc-all-btn" onclick="calcBoth()">▶ คำนวณทั้งคู่</button>
+    </div>
+</div>
+
+<!-- ══ TWO COLUMN GRID ══ -->
+<div class="calc-grid">
+
+    <!-- ════════ CHUBB PANEL ════════ -->
+    <div class="panel chubb">
+        <div class="panel-header">
+            <div>
+                <div class="panel-logo">🔵 Chubb Life</div>
+                <div class="panel-sub" id="chubbProductName">My Legacy Insurance Plan V – Blossom</div>
+            </div>
+            <span class="panel-badge" id="chubbMinBadge">Min 2-Pay $4,610 · 5-Pay $1,977</span>
+        </div>
+        <div class="panel-body">
+            <div id="chubbPromoBanner" class="promo-bar"></div>
+
+            <!-- Chubb Settings -->
+            <div class="settings-row">
+                <div class="setting-group">
+                    <div class="setting-label">Easy Shield Rider</div>
+                    <div class="setting-btns">
+                        <button class="s-btn active" id="cRiderNo" onclick="setCRider(false,this)">No Rider</button>
+                        <button class="s-btn" id="cRiderYes" onclick="setCRider(true,this)">+2% Rider</button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <div class="setting-label">Insurance Levy</div>
+                    <div class="setting-btns">
+                        <button class="s-btn active" id="cLevyAuto" onclick="setCLevyMode('auto',this)">Auto</button>
+                        <button class="s-btn" id="cLevyMan" onclick="setCLevyMode('manual',this)">Manual</button>
+                    </div>
+                    <div id="cManualLevyWrap" style="display:none;margin-top:6px">
+                        <input type="number" id="cManualLevyVal" class="rate-input" value="12.76" step="0.01" style="width:90px"> USD/yr
+                    </div>
+                    <div class="levy-hint-text" id="cLevyHint">Auto: 0.1%/yr, capped HKD 100</div>
+                </div>
+            </div>
+
+            <!-- Chubb promo info — generated from PROMO_CONFIG -->
+            <button class="info-toggle" id="chubbInfoToggle" onclick="toggleChubbInfo()">ℹ️ Promotion Details</button>
+            <div id="chubbInfo" class="promo-info"></div>
+
+            <!-- Chubb Results -->
+            <div id="chubbResults">
+                <div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px">
+                    กดปุ่ม "คำนวณทั้งคู่" เพื่อดูผลลัพธ์
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SUNJOY PANEL ════════ -->
+    <div class="panel sun">
+        <div class="panel-header">
+            <div>
+                <div class="panel-logo">☀️ Sun Life</div>
+                <div class="panel-sub" id="sunProductName">SunJoy Global II / SunGift Global II</div>
+            </div>
+            <span class="panel-badge" id="sunMinBadge">Min 2-Pay $20,000 · 5-Pay $10,000 (USD)</span>
+        </div>
+        <div class="panel-body">
+            <div id="sunPromoBanner" class="promo-bar"></div>
+
+            <!-- SunJoy promo info — generated from PROMO_CONFIG -->
+            <button class="info-toggle" id="sunInfoToggle" onclick="toggleSunInfo()">ℹ️ Basic Rebate Table & Prepayment</button>
+            <div id="sunInfo" class="promo-info"></div>
+
+            <!-- SunJoy Results -->
+            <div id="sunResults">
+                <div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px">
+                    กดปุ่ม "คำนวณทั้งคู่" เพื่อดูผลลัพธ์
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /calc-grid -->
+
+<!-- ══ GOAL SEEK SECTION ══ -->
+<div class="goal-section">
+    <div class="goal-header">
+        <div>
+            <h2>🎯 Goal Seek — Prepayment Budget</h2>
+            <p>Basis: <strong>Cash required today</strong> (เงินสดที่ต้องจ่ายวันนี้) → แต่ละโปรแกรมหาเบี้ยรายปีแยกกัน · round down ทีละ $100</p>
+        </div>
+    </div>
+    <div class="goal-input-row">
+        <div class="ctrl-group">
+            <div class="ctrl-label">งบประมาณรวม (Budget)</div>
+            <div class="premium-wrap">
+                <span class="premium-pfx" id="budgetPfx">$</span>
+                <input type="number" id="gsBudget" class="budget-input"
+                       placeholder="e.g. 200,000" step="1000" min="0"
+                       oninput="updateBudgetHint()" onkeypress="if(event.key==='Enter')calcGoalSeekBoth()">
+            </div>
+            <div id="budgetHint" class="budget-hint"></div>
+        </div>
+        <div class="ctrl-group">
+            <div class="ctrl-label">หน่วยของงบประมาณ</div>
+            <div class="unit-btns">
+                <button class="unit-btn active" id="gsUSD" onclick="setGsUnit('USD')">USD</button>
+                <button class="unit-btn" id="gsTHB" onclick="setGsUnit('THB')">THB (บาท)</button>
+            </div>
+        </div>
+        <div class="ctrl-group">
+            <div class="ctrl-label">&nbsp;</div>
+            <button class="goal-calc-btn" onclick="calcGoalSeekBoth()">🎯 คำนวณ Goal Seek ทั้งคู่</button>
+        </div>
+    </div>
+    <div class="gs-results" id="gsResults">
+        <div class="gs-placeholder">กรอก Budget แล้วกด "คำนวณ Goal Seek ทั้งคู่"</div>
+        <div></div>
+    </div>
+</div>
+
+<!-- ══ FOOTER — generated from PROMO_CONFIG ══ -->
+<div class="footer" id="appFooter">
+    <strong>สำหรับ Estimation เท่านั้น</strong> — กรุณาอ้างอิง Illustration ทางการจาก Chubb Life และ Sun Life สำหรับตัวเลขที่ผูกพัน
+</div>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT — TWO COMPLETELY SEPARATE ENGINES
+══════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMO_CONFIG — single source of truth for quarterly promotions
+   Edit this object each quarter / every 2–3 months.
+═══════════════════════════════════════════════════════════════ */
+const PROMO_CONFIG = {
+    meta: {
+        id: 'Q3-2026',
+        label: 'Q3 2026',
+        updated: '2026-07-13',
+        updatedLabel: 'Updated: 13 Jul 2026',
+        currencyDefault: 'USD',
+    },
+
+    chubb: {
+        productName: 'My Legacy Insurance Plan V – Blossom',
+        productNameShort: 'My Legacy Plan V Blossom',
+        application: {
+            start: '2026-07-01',
+            end: '2026-09-30',
+            label: '1 July – 30 September 2026',
+            labelShort: '1 Jul – 30 Sep 2026',
+        },
+        issueBy: '2026-10-31',
+        issueByLabel: 'Policy issue date on or before 31 October 2026',
+        issueByShort: 'Policy Issue by 31 Oct 2026',
+        minPrem: { 2: 4610, 5: 1977 },
+        easyShield: {
+            enabled: true,
+            label: 'Easy Shield Rider',
+        },
+        discounts: {
+            2: {
+                noRider:  { y1: 0.10, y2Standard: 0.00, y2Prepay: 0.0371 },
+                withRider:{ y1: 0.12, y2Standard: 0.02, y2Prepay: 0.0563 },
+            },
+            5: {
+                noRider:  { eachYear: 0.10 },
+                withRider:{ eachYear: 0.12 },
+            },
+        },
+        prepayment: {
+            interestRate: 0.04,
+            interestGuaranteed: false,
+            interestLabel: '4% p.a. non-guaranteed',
+        },
+    },
+
+    sun: {
+        productName: 'SunJoy Global II / SunGift Global II',
+        productNameShort: 'SunJoy Global II',
+        application: {
+            start: '2026-07-01',
+            end: '2026-09-30',
+            label: '1 July – 30 September 2026',
+            labelShort: '1 Jul – 30 Sep 2026',
+        },
+        issueBy: '2026-10-31',
+        issueByLabel: 'Policy issue date on or before 31 October 2026',
+        issueByShort: 'Policy Issue by 31 Oct 2026',
+        currencyScope: ['USD'],
+        minPrem: { 2: 20000, 5: 10000 },
+        rebate: {
+            type: 'basicOnly',
+            excludeEnhancedRebate: true,
+            enhancedRebateNote:
+                'Enhanced Rebate (+3%) is not included in this calculator — it requires a qualifying SunHealth Love Promise or SunWell Series policy.',
+            creditTimingLabel: 'March 2027',
+            creditTimingShort: 'Mar 2027',
+            tiers: {
+                2: [
+                    { min: 200000, ratePct: 5 },
+                    { min: 100000, ratePct: 4.5 },
+                    { min: 20000,  ratePct: 2 },
+                ],
+                5: [
+                    { min: 1000000, ratePct: 30 },
+                    { min: 200000,  ratePct: 28 },
+                    { min: 100000,  ratePct: 26 },
+                    { min: 50000,   ratePct: 23 },
+                    { min: 30000,   ratePct: 18 },
+                    { min: 10000,   ratePct: 12 },
+                ],
+            },
+            maxNormalTierPct: { 5: 30 },
+            maxAggregateBasicRebate5: {
+                amountUSD: 840000,
+                enforceInCalculator: false,
+                disclosure:
+                    'Maximum aggregate Basic Rebate for 5-Pay: USD $840,000 (same policyowner and insured). Disclosed only — not auto-applied (other policies unknown).',
+            },
+        },
+        prepayment: {
+            label: 'Prepayment',
+            rates: {
+                2: { guaranteed: true,  years: [0.05] },
+                5: { guaranteed: true,  years: [0.05, 0.043, 0.043, 0.043] },
+            },
+            wording2Pay: '5% p.a. guaranteed',
+            wording5Pay: '5% for the first prepayment year and 4.3% for the second to fourth prepayment years',
+        },
+    },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   CALC_CONFIG — non-promo calculation policy (rounding, Goal Seek basis)
+═══════════════════════════════════════════════════════════════ */
+const CALC_CONFIG = {
+    premiumStepUSD: 100,
+    /** Default Goal Seek target: cash paid upfront (not net-after-later-rebate). */
+    goalSeekBasis: 'cashToday',
+};
+
+function roundPremiumDown(premium, step = CALC_CONFIG.premiumStepUSD) {
+    if (!Number.isFinite(premium) || premium <= 0) return 0;
+    return Math.floor(premium / step) * step;
+}
+
+/* Engine-facing promo views derived from PROMO_CONFIG (same keys as before). */
+function makeChubbPromo() {
+    const c = PROMO_CONFIG.chubb;
+    const d2n = c.discounts[2].noRider;
+    const d2w = c.discounts[2].withRider;
+    return {
+        start: new Date(c.application.start),
+        end:   new Date(c.application.end),
+        label: c.application.label,
+        issueBy: c.issueByLabel,
+        minPrem: { 2: c.minPrem[2], 5: c.minPrem[5] },
+        d2_y1_nr: d2n.y1, d2_y1_wr: d2w.y1,
+        d2_y2s_nr: d2n.y2Standard, d2_y2s_wr: d2w.y2Standard,
+        d2_y2p_nr: d2n.y2Prepay, d2_y2p_wr: d2w.y2Prepay,
+        d5_nr: c.discounts[5].noRider.eachYear,
+        d5_wr: c.discounts[5].withRider.eachYear,
+        ir: c.prepayment.interestRate,
+    };
+}
+
+function makeSunPromo() {
+    const s = PROMO_CONFIG.sun;
+    return {
+        start: new Date(s.application.start),
+        end:   new Date(s.application.end),
+        issueBy: s.issueByLabel,
+        minPrem: { 2: s.minPrem[2], 5: s.minPrem[5] },
+        maxRebate5: s.rebate.maxAggregateBasicRebate5.amountUSD,
+        rebate2: s.rebate.tiers[2].map(t => ({ min: t.min, rate: t.ratePct })),
+        rebate5: s.rebate.tiers[5].map(t => ({ min: t.min, rate: t.ratePct })),
+        r1: s.prepayment.rates[2].years[0],
+        r2: s.prepayment.rates[5].years[1],
+    };
+}
+
+/* Derived display-only approximation for Sun 5-Pay interest savings vs 5×P (not an official rate). */
+function sunDerivedInterestApproxOfAnnual() {
+    const r1 = PROMO_CONFIG.sun.prepayment.rates[5].years[0];
+    const r2 = PROMO_CONFIG.sun.prepayment.rates[5].years[1];
+    const factor = 1
+        + 1 / (1 + r1)
+        + 1 / (1 + r1) / (1 + r2)
+        + 1 / (1 + r1) / Math.pow(1 + r2, 2)
+        + 1 / (1 + r1) / Math.pow(1 + r2, 3);
+    return (5 - factor) * 100;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SHARED STATE & HELPERS
+═══════════════════════════════════════════════════════════════ */
+const S = {
+    payOpt: 2,        // 2 or 5
+    rider:  false,    // Chubb Easy Shield Rider
+    levyMode: 'auto', // Chubb levy mode
+    gsUnit: 'USD',    // Goal Seek budget unit
+};
+
+const $ = id => document.getElementById(id);
+
+function getUsdThb() {
+    try {
+        if (typeof document !== 'undefined') {
+            const el = document.getElementById('usdThb');
+            if (el) return parseFloat(el.value) || 33.38;
+        }
+    } catch (_) { /* node / tests */ }
+    return 33.38;
+}
+function getHkdThb() {
+    try {
+        if (typeof document !== 'undefined') {
+            const el = document.getElementById('hkdThb');
+            if (el) return parseFloat(el.value) || 4.26;
+        }
+    } catch (_) { /* node / tests */ }
+    return 4.26;
+}
+function getUsdHkd()  { return getUsdThb() / getHkdThb(); }
+
+function fmtUSD(v)  { return '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtTHB(v)  { return '฿' + Math.round(v).toLocaleString('en-US'); }
+function fmtPct(v)  { return (v*100).toFixed(2).replace(/\.?0+$/,'') + '%'; }
+
+function toTHB(usdAmount) { return usdAmount * getUsdThb(); }
+
+function fmtPremTierRange(min, nextMin) {
+    if (nextMin == null) return `$${min.toLocaleString()}+`;
+    return `$${min.toLocaleString()} – $${(nextMin - 1).toLocaleString()}`;
+}
+
+/* Live USD/HKD display */
+['usdThb','hkdThb'].forEach(id => {
+    $(id).addEventListener('input', () => {
+        $('usdHkdCalc').textContent = getUsdHkd().toFixed(4);
+    });
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   ██████████████████████████████████████████████████████████
+   ██                                                      ██
+   ██   CHUBB ENGINE  — completely independent             ██
+   ██                                                      ██
+   ██████████████████████████████████████████████████████████
+═══════════════════════════════════════════════════════════════ */
+const ChubbEngine = {
+
+    /* ── Promotion rates from PROMO_CONFIG ── */
+    get PROMO() { return makeChubbPromo(); },
+
+    /* ── Levy calculation ── */
+    calcLevy(P) {
+        if (S.levyMode === 'manual') {
+            try {
+                if (typeof document !== 'undefined') {
+                    const el = document.getElementById('cManualLevyVal');
+                    if (el) return parseFloat(el.value) || 0;
+                }
+            } catch (_) { /* node / tests */ }
+            return 0;
+        }
+        return Math.min(P * 0.001, 100 / getUsdHkd());
+    },
+
+    /**
+     * Prepaid deposit for policy years 2..N — aligned with standalone Chubb v5 goalSeek5Pay().
+     * Binary search for deposit X such that after (years-2) cycles of:
+     *   withdraw annual, then grow at ir
+     * the remaining balance equals one annual payment (final year).
+     * First prepaid withdrawal is immediate (no interest before the first draw).
+     * Used for both Prepaid Premium (B) and Prepaid Levy (C).
+     */
+    gs5(annual, ir, years) {
+        let lo = 0, hi = annual * years * 3;
+        const simulate = (x) => {
+            let bal = x;
+            for (let y = 1; y < years - 1; y++) bal = (bal - annual) * (1 + ir);
+            return bal;
+        };
+        for (let i = 0; i < 150; i++) {
+            const mid = (lo + hi) / 2;
+            const res = simulate(mid);
+            if (Math.abs(res - annual) < 0.001) { lo = hi = mid; break; }
+            res > annual ? hi = mid : lo = mid;
+        }
+        return (lo + hi) / 2;
+    },
+
+    /**
+     * Display schedule matching gs5 / standalone accumulation:
+     * for each prepaid year except the last: withdraw annual, then apply interest;
+     * final year: remaining ≈ annual, withdraw to ~0 (no further growth in the solver).
+     */
+    prepaidSchedule(deposit, annual, ir, fromYear, toYear) {
+        const rows = [];
+        let bal = deposit;
+        for (let y = fromYear; y <= toYear; y++) {
+            const opening = bal;
+            const isLast = y === toYear;
+            if (isLast) {
+                const closing = opening - annual;
+                rows.push({
+                    year: y, opening, interest: 0, payment: annual, closing,
+                    note: 'final withdrawal (no further interest in solver)',
+                });
+                bal = closing;
+            } else {
+                const afterWithdraw = opening - annual;
+                const interest = afterWithdraw * ir;
+                const closing = afterWithdraw * (1 + ir);
+                rows.push({
+                    year: y, opening, interest: 0, payment: annual,
+                    afterWithdraw, interestAfterWithdraw: interest, closing,
+                    note: 'withdraw then grow (standalone v5)',
+                });
+                bal = closing;
+            }
+        }
+        return rows;
+    },
+
+    /* ── Main compute ── */
+    compute(P, payOpt, rider) {
+        const pr = this.PROMO, ir = pr.ir;
+        const levy = this.calcLevy(P);
+        let std={}, prep={};
+
+        if (payOpt === 2) {
+            const dr1 = rider ? pr.d2_y1_wr : pr.d2_y1_nr;
+            const dr2s = rider ? pr.d2_y2s_wr : pr.d2_y2s_nr;
+            const dr2p = rider ? pr.d2_y2p_wr : pr.d2_y2p_nr;
+            const y1 = P*(1-dr1)+levy, y2 = P*(1-dr2s)+levy;
+            std = { y1, y2, total:y1+y2, dr1, dr2s };
+            const prepB = P*(1-dr2p)/(1+ir), prepC = levy/(1+ir);
+            prep = { y1Paid:y1, prepB, prepC, grand:y1+prepB+prepC, dr2p };
+        } else {
+            const dr = rider ? pr.d5_wr : pr.d5_nr;
+            const disc = P*(1-dr), yp = disc+levy;
+            const prepB = this.gs5(disc, ir, 5), prepC = this.gs5(levy, ir, 5);
+            std = { yearlyPay:yp, total:yp*5, dr };
+            prep = { y1Paid:yp, prepB, prepC, grand:yp+prepB+prepC, dr };
+        }
+
+        const cashRequiredToday = prep.grand;
+        return { P, payOpt, rider, levy, std, prep, ir, cashRequiredToday };
+    },
+
+    /**
+     * Goal Seek: maximize annual premium such that cashRequiredToday ≤ budget.
+     * Rounds premium down to premiumStepUSD (never below minPrem).
+     */
+    goalSeek(budget, payOpt, rider) {
+        const pr = this.PROMO;
+        const minP = pr.minPrem[payOpt];
+        const step = CALC_CONFIG.premiumStepUSD;
+        const minRes = this.compute(minP, payOpt, rider);
+        const minBudget = minRes.cashRequiredToday;
+
+        if (!(budget >= 0) || !Number.isFinite(budget)) {
+            return { ok: false, reason: 'invalid_budget', budget, minBudget, premium: null };
+        }
+        if (budget + 1e-9 < minBudget) {
+            return {
+                ok: false, reason: 'below_minimum', budget, minBudget,
+                premium: null, cashRequiredToday: null, residual: null,
+            };
+        }
+
+        let lo = minP, hi = Math.max(minP * 2, budget * 5);
+        let cashHi = this.compute(hi, payOpt, rider).cashRequiredToday;
+        let guard = 0;
+        while (cashHi < budget && guard < 20) {
+            hi *= 2;
+            cashHi = this.compute(hi, payOpt, rider).cashRequiredToday;
+            guard++;
+        }
+
+        let best = minP;
+        for (let i = 0; i < 200; i++) {
+            const mid = (lo + hi) / 2;
+            const cash = this.compute(mid, payOpt, rider).cashRequiredToday;
+            if (cash <= budget + 1e-9) { best = mid; lo = mid; }
+            else hi = mid;
+        }
+
+        let premium = roundPremiumDown(best, step);
+        if (premium < minP) premium = minP;
+
+        let res = this.compute(premium, payOpt, rider);
+        while (res.cashRequiredToday > budget + 1e-9 && premium - step >= minP) {
+            premium -= step;
+            res = this.compute(premium, payOpt, rider);
+        }
+
+        if (res.cashRequiredToday > budget + 1e-9) {
+            return {
+                ok: false, reason: 'exceeds_budget', budget, minBudget,
+                premium, cashRequiredToday: res.cashRequiredToday,
+                residual: budget - res.cashRequiredToday,
+            };
+        }
+
+        return {
+            ok: true,
+            reason: null,
+            budget,
+            minBudget,
+            premiumRaw: best,
+            premium,
+            cashRequiredToday: res.cashRequiredToday,
+            residual: budget - res.cashRequiredToday,
+            result: res,
+        };
+    },
+};
+
+/* ── Chubb render ── */
+function renderChubb(res) {
+    const { P, payOpt, rider, levy, std, prep } = res;
+    const ut = getUsdThb();
+    const levyLabel = S.levyMode==='manual' ? 'Manual ✓' : 'Auto 🔄';
+    const irLabel = PROMO_CONFIG.chubb.prepayment.interestLabel;
+
+    let html = '';
+
+    /* Standard Card */
+    if (payOpt === 2) {
+        const stdSub = `Year 1: ${fmtPct(std.dr1)} disc · Year 2: ${std.dr2s>0?fmtPct(std.dr2s)+' disc':'full premium'}`;
+        html += `
+        <div class="result-section std">
+            <div class="rs-title std-title"><span class="badge">OPTION 1</span> Standard Payment — ${stdSub}</div>
+            <table class="result-table">
+                <tr><td>Levy (${levyLabel})</td><td>${fmtUSD(levy)}/yr</td></tr>
+                <tr><td>Year 1 (${fmtPct(std.dr1)} disc + levy)</td><td>${fmtUSD(std.y1)}</td></tr>
+                <tr><td>Year 2 (${std.dr2s>0?fmtPct(std.dr2s)+' disc':'no disc'} + levy)</td><td>${fmtUSD(std.y2)}</td></tr>
+                <tr class="separator"><td><strong>Total (2 years)</strong></td><td></td></tr>
+            </table>
+            <div class="big-total">${fmtUSD(std.total)}</div>
+            <div class="thb-sub">≈ ${fmtTHB(toTHB(std.total))}</div>
+        </div>`;
+    } else {
+        html += `
+        <div class="result-section std">
+            <div class="rs-title std-title"><span class="badge">OPTION 1</span> Standard Payment — ${fmtPct(std.dr)} each year (Y1–Y5)</div>
+            <table class="result-table">
+                <tr><td>Levy (${levyLabel})</td><td>${fmtUSD(levy)}/yr</td></tr>
+                <tr><td>Annual payment (${fmtPct(std.dr)} disc + levy)</td><td>${fmtUSD(std.yearlyPay)}</td></tr>
+                <tr class="separator"><td><strong>Total × 5 years</strong></td><td></td></tr>
+            </table>
+            <div class="big-total">${fmtUSD(std.total)}</div>
+            <div class="thb-sub">≈ ${fmtTHB(toTHB(std.total))}</div>
+        </div>`;
+    }
+
+    /* Prepayment Card */
+    const save = std.total - prep.grand;
+    const prepLabel = payOpt===2
+        ? `Y2 discount ${fmtPct(prep.dr2p)} → discounted at ${irLabel}`
+        : `Y2–Y5 ${fmtPct(prep.dr)} disc, accumulation Goal Seek at ${irLabel}`;
+    html += `
+    <div class="result-section prep">
+        <div class="rs-title prep-title"><span class="badge">OPTION 2</span> Prepayment (Lump Sum) — ${prepLabel}</div>
+        <table class="result-table">
+            <tr><td>Year 1 payment (A)</td><td>${fmtUSD(prep.y1Paid)}</td></tr>
+            <tr><td>Prepaid Premium (B)</td><td>${fmtUSD(prep.prepB)}</td></tr>
+            <tr><td>Prepaid Levy (C)</td><td>${fmtUSD(prep.prepC)}</td></tr>
+            <tr class="separator"><td><strong>Grand Total (A+B+C)</strong></td><td></td></tr>
+        </table>
+        <div class="prep-total">${fmtUSD(prep.grand)}</div>
+        <div class="thb-sub">≈ ${fmtTHB(toTHB(prep.grand))}</div>
+        <div><span class="saving-chip">💰 ประหยัด ${fmtUSD(save)} vs Opt 1 (${fmtTHB(toTHB(save))})</span></div>
+    </div>`;
+
+    $('chubbResults').innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ██████████████████████████████████████████████████████████
+   ██                                                      ██
+   ██   SUNJOY ENGINE  — completely independent            ██
+   ██                                                      ██
+   ██████████████████████████████████████████████████████████
+═══════════════════════════════════════════════════════════════ */
+const SunJoyEngine = {
+
+    /* ── Promotion rates from PROMO_CONFIG ── */
+    get PROMO() { return makeSunPromo(); },
+
+    /* ── Levy for USD policy ── */
+    calcLevy(P, years) {
+        // P in USD → convert to HKD → apply 0.1%, cap 100 HKD → back to USD
+        const usdHkd = getUsdHkd();
+        const pHKD = P * usdHkd;
+        const levyHKD = Math.min(pHKD * 0.001, 100);
+        const levyUSD = levyHKD / usdHkd;
+        return { yearly: levyUSD, total: levyUSD * years };
+    },
+
+    /* ── Rebate rate lookup ── */
+    getRebateRate(P, payOpt) {
+        const tbl = payOpt===2 ? this.PROMO.rebate2 : this.PROMO.rebate5;
+        for(const t of tbl) if(P >= t.min) return t.rate;
+        return 0;
+    },
+
+    /* ── Main compute ── */
+    compute(P, payOpt) {
+        const pr = this.PROMO;
+        const years = payOpt;
+        const levy  = this.calcLevy(P, years);
+        const rr    = this.getRebateRate(P, payOpt);
+        const rebate = P * rr / 100;
+
+        /* Standard payment */
+        // Year 1: full premium + levy
+        // Year 2: (premium - rebate) + levy  [rebate credited via Year 2 reduction]
+        // Years 3+: full premium + levy
+        const gross = P * years + levy.total;
+        const std   = { gross, rebate, net: gross - rebate, rr, levy };
+
+        /* Prepayment — USD only (Enhanced Rebate excluded; Basic Rebate only) */
+        let prep = null;
+        // Available: 2-Pay=always USD, 5-Pay=USD only
+        let deposit;
+        if (payOpt === 2) {
+            // Deposit covers Year 1 + PV(Year 2) at 5% guaranteed
+            deposit = P + P / (1 + pr.r1);
+        } else {
+            // Deposit covers all 5 years, using PV at 5%/4.3%
+            deposit = P
+                + P / (1 + pr.r1)
+                + P / (1 + pr.r1) / (1 + pr.r2)
+                + P / (1 + pr.r1) / Math.pow(1 + pr.r2, 2)
+                + P / (1 + pr.r1) / Math.pow(1 + pr.r2, 3);
+        }
+        const cashRequiredToday = deposit + levy.total;
+        const prepNet = cashRequiredToday - rebate; // net economic cost after later rebate
+        // Interest already embedded in lower deposit; equals std.net - prepNet (rebate cancels)
+        const interestSav = std.net - prepNet;
+        prep = {
+            deposit,
+            net: prepNet,
+            rebate,
+            levy,
+            rr,
+            interestSav,
+            cashRequiredToday,
+            rebateLater: rebate,
+            netEconomicCost: prepNet,
+        };
+
+        return {
+            P, payOpt, levy, rr, rebate, std, prep,
+            cashRequiredToday,
+            rebateLater: rebate,
+            netEconomicCost: prepNet,
+        };
+    },
+
+    /**
+     * Goal Seek on cash required today (deposit + levy), not net-after-rebate.
+     * Rounds premium down to premiumStepUSD (never below minPrem).
+     */
+    goalSeek(budget, payOpt) {
+        const pr = this.PROMO;
+        const minP = pr.minPrem[payOpt];
+        const step = CALC_CONFIG.premiumStepUSD;
+        const minRes = this.compute(minP, payOpt);
+        const minBudget = minRes.cashRequiredToday;
+
+        if (!(budget >= 0) || !Number.isFinite(budget)) {
+            return { ok: false, reason: 'invalid_budget', budget, minBudget, premium: null };
+        }
+        if (budget + 1e-9 < minBudget) {
+            return {
+                ok: false, reason: 'below_minimum', budget, minBudget,
+                premium: null, cashRequiredToday: null, residual: null,
+            };
+        }
+
+        let lo = minP, hi = Math.max(minP * 2, budget * 5);
+        let cashHi = this.compute(hi, payOpt).cashRequiredToday;
+        let guard = 0;
+        while (cashHi < budget && guard < 20) {
+            hi *= 2;
+            cashHi = this.compute(hi, payOpt).cashRequiredToday;
+            guard++;
+        }
+
+        let best = minP;
+        for (let i = 0; i < 200; i++) {
+            const mid = (lo + hi) / 2;
+            const cash = this.compute(mid, payOpt).cashRequiredToday;
+            if (cash <= budget + 1e-9) { best = mid; lo = mid; }
+            else hi = mid;
+        }
+
+        let premium = roundPremiumDown(best, step);
+        if (premium < minP) premium = minP;
+
+        let res = this.compute(premium, payOpt);
+        while (res.cashRequiredToday > budget + 1e-9 && premium - step >= minP) {
+            premium -= step;
+            res = this.compute(premium, payOpt);
+        }
+
+        if (res.cashRequiredToday > budget + 1e-9) {
+            return {
+                ok: false, reason: 'exceeds_budget', budget, minBudget,
+                premium, cashRequiredToday: res.cashRequiredToday,
+                residual: budget - res.cashRequiredToday,
+            };
+        }
+
+        return {
+            ok: true,
+            reason: null,
+            budget,
+            minBudget,
+            premiumRaw: best,
+            premium,
+            cashRequiredToday: res.cashRequiredToday,
+            rebateLater: res.rebateLater,
+            netEconomicCost: res.netEconomicCost,
+            residual: budget - res.cashRequiredToday,
+            result: res,
+        };
+    },
+};
+
+/* ── SunJoy render ── */
+function renderSunJoy(res) {
+    const { P, payOpt, rr, rebate, std, prep } = res;
+    const stdSavePct = ((std.rebate / std.gross)*100).toFixed(1);
+    const creditLabel = PROMO_CONFIG.sun.rebate.creditTimingShort;
+    const prepWording = (payOpt === 2)
+        ? PROMO_CONFIG.sun.prepayment.wording2Pay
+        : PROMO_CONFIG.sun.prepayment.wording5Pay;
+
+    let html = `
+    <div class="result-section std">
+        <div class="rs-title std-title"><span class="badge">OPTION 1</span> Standard Payment — Basic Rebate ${rr}% (credited ${creditLabel})</div>
+        <table class="result-table">
+            <tr><td>Gross (${payOpt}× ${fmtUSD(P)})</td><td>${fmtUSD(P*payOpt)}</td></tr>
+            <tr><td>Levy (${payOpt} years)</td><td>+ ${fmtUSD(res.levy.total)}</td></tr>
+            <tr><td class="discount-val">Basic Rebate (${rr}% of annual prem)</td><td class="discount-val">– ${fmtUSD(rebate)}</td></tr>
+            <tr class="separator"><td><strong>Net Total</strong> (${stdSavePct}% ส่วนลดรวม)</td><td></td></tr>
+        </table>
+        <div class="big-total">${fmtUSD(std.net)}</div>
+        <div class="thb-sub">≈ ${fmtTHB(toTHB(std.net))}</div>
+    </div>`;
+
+    if (prep) {
+        const overallSave = std.net - prep.net;
+        const pctSave = (overallSave/std.net*100).toFixed(1);
+        const interestPart = prep.interestSav > 0 ? prep.interestSav : 0;
+        html += `
+        <div class="result-section prep">
+            <div class="rs-title prep-title"><span class="badge">OPTION 2</span> Prepayment — ${prepWording}</div>
+            <table class="result-table">
+                <tr><td>Premium Deposit Fund</td><td>${fmtUSD(prep.deposit)}</td></tr>
+                <tr><td>Levy (${payOpt} years)</td><td>+ ${fmtUSD(prep.levy.total)}</td></tr>
+                <tr><td class="discount-val">Basic Rebate (${rr}% · credited ${creditLabel})</td><td class="discount-val">– ${fmtUSD(rebate)}</td></tr>
+                <tr class="separator"><td><strong>Net Prepayment Total</strong></td><td></td></tr>
+            </table>
+            <div class="prep-total">${fmtUSD(prep.net)}</div>
+            <div class="thb-sub">≈ ${fmtTHB(toTHB(prep.net))}</div>
+            <div class="levy-hint-text" style="margin-top:6px">Cash required today: ${fmtUSD(prep.cashRequiredToday)} · Rebate later: ${fmtUSD(rebate)}</div>
+            <div><span class="saving-chip">💰 ประหยัด ${fmtUSD(overallSave)} vs Opt 1 (${pctSave}%)</span></div>
+            <div class="levy-hint-text" style="margin-top:4px">Of which prepayment interest: ${fmtUSD(interestPart)} (Basic Rebate is common to both Standard and Prepayment; interest is already in the lower Deposit Fund — not deducted again above)</div>
+        </div>`;
+    } else {
+        html += `
+        <div class="result-section unavail">
+            <div class="unavail-msg">⚠️ Prepayment ไม่สามารถใช้ได้กับ Currency นี้</div>
+        </div>`;
+    }
+
+    $('sunResults').innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMO UI — generated from PROMO_CONFIG
+═══════════════════════════════════════════════════════════════ */
+function applyPromoConfigToUI() {
+    const m = PROMO_CONFIG.meta;
+    const c = PROMO_CONFIG.chubb;
+    const s = PROMO_CONFIG.sun;
+
+    $('headerProducts').textContent =
+        `Chubb Life – ${c.productNameShort}  |  Sun Life – ${s.productNameShort}`;
+    $('headerUpdated').textContent = m.updatedLabel;
+    $('headerPromoTag').textContent = `${m.label} · ${c.application.labelShort.replace(/ 2026$/, '')}`;
+
+    $('chubbProductName').textContent = c.productName;
+    $('sunProductName').textContent = s.productName;
+    $('chubbMinBadge').textContent =
+        `Min 2-Pay $${c.minPrem[2].toLocaleString()} · 5-Pay $${c.minPrem[5].toLocaleString()}`;
+    $('sunMinBadge').textContent =
+        `Min 2-Pay $${s.minPrem[2].toLocaleString()} · 5-Pay $${s.minPrem[5].toLocaleString()} (USD)`;
+
+    $('chubbInfoToggle').textContent = `ℹ️ ${m.label} Promotion Details`;
+    $('sunInfoToggle').textContent = `ℹ️ ${m.label} Basic Rebate Table & Prepayment`;
+
+    const d2n = c.discounts[2].noRider, d2w = c.discounts[2].withRider;
+    $('chubbInfo').innerHTML = `
+        <table class="promo-tbl">
+            <tr><th>Plan</th><th>Scenario</th><th>Year 1</th><th>Year 2</th></tr>
+            <tr><td>2-Pay</td><td>No Rider</td><td><span class="hi-b">${fmtPct(d2n.y1)}</span></td>
+                <td><span class="hi-r">${fmtPct(d2n.y2Prepay)}</span> prepay</td></tr>
+            <tr><td>2-Pay</td><td>+Rider</td><td><span class="hi-r">${fmtPct(d2w.y1)}</span></td>
+                <td><span class="hi-r">${fmtPct(d2w.y2Prepay)}</span> prepay / <span class="hi-r">${fmtPct(d2w.y2Standard)}</span> std</td></tr>
+            <tr><td>5-Pay</td><td>No Rider</td><td colspan="2"><span class="hi-b">${fmtPct(c.discounts[5].noRider.eachYear)}</span> each year (Y1–Y5)</td></tr>
+            <tr><td>5-Pay</td><td>+Rider</td><td colspan="2"><span class="hi-r">${fmtPct(c.discounts[5].withRider.eachYear)}</span> each year (Y1–Y5)</td></tr>
+            <tr><td colspan="2">Prepayment Interest</td><td colspan="2"><span class="hi-g">${c.prepayment.interestLabel}</span></td></tr>
+            <tr><td colspan="2">Application / Issue</td><td colspan="2">${c.application.label}<br>${c.issueByLabel}</td></tr>
+        </table>`;
+
+    const tierRows = (tiers) => tiers.map((t, i) => {
+        const next = tiers[i - 1] ? tiers[i - 1].min : null;
+        const cls = t.ratePct >= 26 ? 'hi-r' : 'hi-o';
+        return `<tr><td>${fmtPremTierRange(t.min, next)}</td><td><span class="${cls}">${t.ratePct}%</span></td></tr>`;
+    }).join('');
+
+    const approx = sunDerivedInterestApproxOfAnnual().toFixed(0);
+    $('sunInfo').innerHTML = `
+        <strong>2-Pay Basic Rebate (USD):</strong>
+        <table class="promo-tbl" style="margin:5px 0 10px">
+            <tr><th>Annual Premium (USD)</th><th>Basic Rebate</th></tr>
+            ${tierRows(s.rebate.tiers[2])}
+        </table>
+        <strong>5-Pay Basic Rebate (USD):</strong>
+        <table class="promo-tbl" style="margin:5px 0 10px">
+            <tr><th>Annual Premium (USD)</th><th>Basic Rebate</th></tr>
+            ${tierRows(s.rebate.tiers[5])}
+        </table>
+        <strong>Prepayment (USD only):</strong><br>
+        2-Pay: <span class="hi-g">${s.prepayment.wording2Pay}</span><br>
+        5-Pay: <span class="hi-g">${s.prepayment.wording5Pay}</span><br>
+        <span style="color:#64748b;font-size:11px">Explanatory approximation only (derived, not an official interest rate): interest savings ≈ ${approx}% of one annual premium vs paying 5× annual premium.</span><br>
+        <span style="color:#b45309;font-size:11px">Basic Rebate credited ${s.rebate.creditTimingLabel} · ${s.rebate.maxAggregateBasicRebate5.disclosure}</span><br>
+        <span style="color:#b91c1c;font-size:11px">${s.rebate.enhancedRebateNote}</span>`;
+
+    $('appFooter').innerHTML = `
+        <strong>สำหรับ Estimation เท่านั้น</strong> — กรุณาอ้างอิง Illustration ทางการจาก Chubb Life และ Sun Life สำหรับตัวเลขที่ผูกพัน<br>
+        Chubb Life (${c.productName}): Prepayment interest ${c.prepayment.interestLabel} · Application ${c.application.label} · ${c.issueByLabel}<br>
+        Sun Life (${s.productName}): Basic Rebate credited ${s.rebate.creditTimingLabel} · USD policies only · ${s.rebate.maxAggregateBasicRebate5.disclosure}<br>
+        ${s.rebate.enhancedRebateNote}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SHARED UI CONTROLS
+═══════════════════════════════════════════════════════════════ */
+function setPayOpt(n, el) {
+    S.payOpt = n;
+    document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    updateMinNote();
+}
+
+function setCRider(val, el) {
+    S.rider = val;
+    document.querySelectorAll('#cRiderNo,#cRiderYes').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function setCLevyMode(mode, el) {
+    S.levyMode = mode;
+    document.querySelectorAll('#cLevyAuto,#cLevyMan').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    $('cManualLevyWrap').style.display = mode==='manual' ? 'block' : 'none';
+    $('cLevyHint').textContent = mode==='auto'
+        ? `Auto: 0.1%/yr, capped HKD 100 (≈ USD $${(100/getUsdHkd()).toFixed(2)})`
+        : 'Manual levy amount set above';
+}
+
+function setGsUnit(unit) {
+    S.gsUnit = unit;
+    $('gsUSD').classList.toggle('active', unit==='USD');
+    $('gsTHB').classList.toggle('active', unit==='THB');
+    $('budgetPfx').textContent = unit==='USD' ? '$' : '฿';
+    updateBudgetHint();
+}
+
+function updateBudgetHint() {
+    const v = parseFloat($('gsBudget').value) || 0;
+    if (!v) { $('budgetHint').textContent=''; return; }
+    $('budgetHint').textContent = S.gsUnit==='USD'
+        ? `≈ ${fmtTHB(v * getUsdThb())}`
+        : `≈ ${fmtUSD(v / getUsdThb())}`;
+}
+
+function updateMinNote() {
+    const cMin = ChubbEngine.PROMO.minPrem[S.payOpt];
+    const sMin = SunJoyEngine.PROMO.minPrem[S.payOpt];
+    $('premMinNote').textContent = `Chubb min: $${cMin.toLocaleString()} · SunJoy min: $${sMin.toLocaleString()}`;
+}
+
+function toggleChubbInfo() { $('chubbInfo').classList.toggle('show'); }
+function toggleSunInfo()   { $('sunInfo').classList.toggle('show'); }
+
+/* ── Promo banners ── */
+function initBanners() {
+    const now = new Date();
+    const c = PROMO_CONFIG.chubb;
+    const s = PROMO_CONFIG.sun;
+    const cStart = new Date(c.application.start);
+    const cEnd = new Date(c.application.end);
+    const active = now >= cStart && now <= cEnd;
+    const base = active
+        ? `🟢 Promotion Active · ${c.application.labelShort}`
+        : '🔴 Promotion Not Currently Active';
+    const cls = active ? 'active' : 'inactive';
+    $('chubbPromoBanner').className = `promo-bar ${cls}`;
+    $('chubbPromoBanner').textContent = `${base} · ${c.issueByShort}`;
+    $('sunPromoBanner').className = `promo-bar ${cls}`;
+    $('sunPromoBanner').textContent = `${base} · ${s.issueByShort}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN CALCULATE BOTH
+═══════════════════════════════════════════════════════════════ */
+function calcBoth() {
+    const P = parseFloat($('annualPremium').value) || 0;
+    const payOpt = S.payOpt;
+
+    if (!P || P <= 0) { alert('กรุณาใส่ Annual Premium'); return; }
+
+    /* ── CHUBB ── */
+    const cMin = ChubbEngine.PROMO.minPrem[payOpt];
+    if (P < cMin) {
+        $('chubbResults').innerHTML = `<div class="min-err">⚠️ เบี้ยต่ำกว่าขั้นต่ำของ Chubb: $${cMin.toLocaleString()} (${payOpt}-Pay)</div>`;
+    } else {
+        const cRes = ChubbEngine.compute(P, payOpt, S.rider);
+        renderChubb(cRes);
+    }
+
+    /* ── SUNJOY ── */
+    const sMin = SunJoyEngine.PROMO.minPrem[payOpt];
+    if (P < sMin) {
+        $('sunResults').innerHTML = `<div class="min-err">⚠️ เบี้ยต่ำกว่าขั้นต่ำของ SunJoy: $${sMin.toLocaleString()} (${payOpt}-Pay, USD)</div>`;
+    } else {
+        const sRes = SunJoyEngine.compute(P, payOpt);
+        renderSunJoy(sRes);
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GOAL SEEK — BOTH ENGINES, INDEPENDENT
+═══════════════════════════════════════════════════════════════ */
+function calcGoalSeekBoth() {
+    const raw = parseFloat($('gsBudget').value) || 0;
+    if (!raw) { alert('กรุณาใส่งบประมาณ (Budget)'); return; }
+
+    const budgetUSD = S.gsUnit === 'USD' ? raw : raw / getUsdThb();
+    const payOpt = S.payOpt;
+    const ut = getUsdThb();
+    let html = '';
+
+    /* ── CHUBB Goal Seek ── */
+    const cGs = ChubbEngine.goalSeek(budgetUSD, payOpt, S.rider);
+    if (!cGs.ok) {
+        const msg = cGs.reason === 'below_minimum'
+            ? `Budget ต่ำกว่าเงินสดขั้นต่ำที่ต้องจ่ายวันนี้: ${fmtUSD(cGs.minBudget)} (min prem $${ChubbEngine.PROMO.minPrem[payOpt].toLocaleString()})`
+            : `Goal Seek ไม่สำเร็จ (${cGs.reason || 'error'})`;
+        html += `<div class="gs-result-box chubb"><h4>🔵 Chubb Life</h4><div class="gs-placeholder">${msg}</div></div>`;
+    } else {
+        const enteredP = parseFloat($('annualPremium').value) || cGs.premium;
+        const increase = enteredP > 0 ? (cGs.premium - enteredP)/enteredP*100 : 0;
+        html += `
+        <div class="gs-result-box chubb">
+            <h4>🔵 Chubb Life Result</h4>
+            <div style="font-size:12px;color:#64748b;margin-bottom:6px">Annual Premium (round down $${CALC_CONFIG.premiumStepUSD})</div>
+            <div class="gs-big">${fmtUSD(cGs.premium)}</div>
+            <div class="thb-sub">≈ ${fmtTHB(cGs.premium*ut)} / ปี</div>
+            ${increase>0.01?`<span class="gs-badge">📈 +${increase.toFixed(2)}% vs entered premium</span>`:''}
+            <table class="gs-table" style="margin-top:10px">
+                <tr><td>${payOpt}-Pay · ${S.rider?'+Rider':'No Rider'}</td><td></td></tr>
+                <tr><td>Cash required today</td><td>${fmtUSD(cGs.cashRequiredToday)}</td></tr>
+                <tr><td>Budget (cash today)</td><td>${fmtUSD(budgetUSD)}</td></tr>
+                <tr><td>Unused budget (residual)</td><td>${fmtUSD(cGs.residual)}</td></tr>
+                <tr><td>≈ THB cash today</td><td>${fmtTHB(toTHB(cGs.cashRequiredToday))}</td></tr>
+                <tr><td>Min cash at min prem</td><td>${fmtUSD(cGs.minBudget)}</td></tr>
+            </table>
+        </div>`;
+    }
+
+    /* ── SUNJOY Goal Seek ── */
+    const sGs = SunJoyEngine.goalSeek(budgetUSD, payOpt);
+    if (!sGs.ok) {
+        const msg = sGs.reason === 'below_minimum'
+            ? `Budget ต่ำกว่าเงินสดขั้นต่ำที่ต้องจ่ายวันนี้: ${fmtUSD(sGs.minBudget)} (min prem $${SunJoyEngine.PROMO.minPrem[payOpt].toLocaleString()})`
+            : `Goal Seek ไม่สำเร็จ (${sGs.reason || 'error'})`;
+        html += `<div class="gs-result-box sun"><h4>☀️ Sun Life</h4><div class="gs-placeholder">${msg}</div></div>`;
+    } else {
+        const creditShort = PROMO_CONFIG.sun.rebate.creditTimingShort;
+        html += `
+        <div class="gs-result-box sun">
+            <h4>☀️ Sun Life Result</h4>
+            <div style="font-size:12px;color:#64748b;margin-bottom:6px">Annual Premium (round down $${CALC_CONFIG.premiumStepUSD})</div>
+            <div class="gs-big">${fmtUSD(sGs.premium)}</div>
+            <div class="thb-sub">≈ ${fmtTHB(sGs.premium*ut)} / ปี</div>
+            <span class="gs-badge">Basic Rebate: ${sGs.result.rr}%</span>
+            <table class="gs-table" style="margin-top:10px">
+                <tr><td>${payOpt}-Pay · USD Policy</td><td></td></tr>
+                <tr><td>Cash required today (Deposit+Levy)</td><td>${fmtUSD(sGs.cashRequiredToday)}</td></tr>
+                <tr><td>Rebate later (${creditShort})</td><td class="discount-val">– ${fmtUSD(sGs.rebateLater)}</td></tr>
+                <tr><td>Net economic cost (info)</td><td>${fmtUSD(sGs.netEconomicCost)}</td></tr>
+                <tr><td>Budget (cash today)</td><td>${fmtUSD(budgetUSD)}</td></tr>
+                <tr><td>Unused budget (residual)</td><td>${fmtUSD(sGs.residual)}</td></tr>
+                <tr><td>Min cash at min prem</td><td>${fmtUSD(sGs.minBudget)}</td></tr>
+            </table>
+        </div>`;
+    }
+
+    $('gsResults').innerHTML = html;
+    $('gsResults').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+    applyPromoConfigToUI();
+    initBanners();
+    updateMinNote();
+    $('usdHkdCalc').textContent = getUsdHkd().toFixed(4);
+    // Auto-calculate on load with default values
+    calcBoth();
+});
+
+/* ── Service Worker ── */
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js')
+        .then(reg => reg.addEventListener('updatefound', () => {
+            const w = reg.installing;
+            w.addEventListener('statechange', () => {
+                if(w.state==='installed' && navigator.serviceWorker.controller)
+                    $('updateBanner').classList.add('show');
+            });
+        }))
+        .catch(e => console.log('SW:', e));
+}
+</script>
+</body>
+</html>
